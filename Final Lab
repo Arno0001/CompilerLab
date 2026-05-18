@@ -1,0 +1,78 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+
+bool matchPattern1(const string& s) {
+
+    if (s.empty() || s[0] != 'a') return false;
+    for (int i = 1; i < s.size(); i++) {
+        if (s[i] != 'b') return false;
+    }
+    return true;
+}
+
+bool matchPattern2Unit(const string& s, int& pos) {
+
+    int start = pos;
+    while (pos < s.size() && s[pos] == 'a') pos++;
+    if (pos < s.size() && s[pos] == 'b') {
+        while (pos < s.size() && s[pos] == 'b') pos++;
+        return true;
+    }
+    pos = start;
+
+
+    if (pos + 1 < s.size() && s[pos] == 'a' && s[pos+1] == 'b') {
+        pos += 2;
+        return true;
+    }
+    return false;
+}
+
+bool matchPattern2(const string& s) {
+
+    int pos = 0;
+    if (!matchPattern2Unit(s, pos)) return false;
+    while (pos < s.size()) {
+        int prev = pos;
+        if (!matchPattern2Unit(s, pos)) return false;
+        if (pos == prev) break;
+    }
+    return pos == s.size();
+}
+
+bool isAccepted(const string& s) {
+    if (s.empty()) return false;
+    return matchPattern1(s) || matchPattern2(s);
+}
+
+int main() {
+
+    string testCases[] = {
+        "ab",
+        "abbb",
+        "aaabbb",
+        "bbb",
+        "ba"
+    };
+
+    cout << "===== DFA String Acceptance =====" << endl;
+    cout << "RE: ab* + [a*(b+) + ab]+" << endl;
+    cout << "=================================" << endl;
+
+    for (const string& s : testCases) {
+        cout << "Input: \"" << s << "\" => " << (isAccepted(s) ? "ACCEPTED" : "REJECTED") << endl;
+    }
+
+    cout << "\n--- Custom Input (type 'exit' to quit) ---" << endl;
+    string input;
+    while (true) {
+        cout << "Enter string: ";
+        cin >> input;
+        if (input == "exit") break;
+        cout << "\"" << input << "\" => " << (isAccepted(input) ? "ACCEPTED" : "REJECTED") << endl;
+    }
+
+    return 0;
+}
